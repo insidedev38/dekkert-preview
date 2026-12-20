@@ -111,35 +111,19 @@ onscroll=page;page()
  const footer=document.querySelector('footer[data-look="sun"]')
  if(!footer)return
  const layer=footer.querySelector('.dots')
- const enabled=matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference)')
- const shine=document.createElement('span')
- shine.className='arc-shine'
- layer.append(shine)
- let frame=0,x=0,y=0
- function reset(){
-  cancelAnimationFrame(frame)
+ const motionOff=matchMedia('(prefers-reduced-motion: reduce)')
+ let frame=0
+ function paintDawn(){
   frame=0
-  for(const name of ['--arc-x','--arc-y','--arc-light','--shine-x'])layer.style.removeProperty(name)
+  const top=footer.getBoundingClientRect().top
+  const visible=(innerHeight-top)/Math.min(footer.offsetHeight,innerHeight*.72)
+  const t=motionOff.matches?1:Math.max(0,Math.min(1,visible))
+  layer.style.setProperty('--dawn',(t*t*(3-2*t)).toFixed(3))
  }
- function update(){
-  frame=0
-  const r=footer.getBoundingClientRect()
-  const dx=(x-r.left)/r.width-.5
-  const dy=(y-r.top)/r.height-.5
-  const shift=dx*Math.min(72,r.width*.055)
-  layer.style.setProperty('--arc-x',shift+'px')
-  layer.style.setProperty('--arc-y',(dy*18)+'px')
-  const offset=x-r.left-r.width*(r.width<=760?.96:.735)-shift
-  const limit=r.width*.19
-  layer.style.setProperty('--shine-x',Math.max(-limit,Math.min(limit,offset))+'px')
-  layer.style.setProperty('--arc-light',Math.max(0,1-Math.abs(offset)/r.width)*.85)
- }
- footer.addEventListener('pointermove',e=>{
-  if(!enabled.matches||e.pointerType!=='mouse')return
-  x=e.clientX;y=e.clientY
-  if(!frame)frame=requestAnimationFrame(update)
- })
- footer.addEventListener('pointerleave',reset)
- window.addEventListener('blur',reset)
- enabled.addEventListener('change',reset)
+ function scheduleDawn(){if(!frame)frame=requestAnimationFrame(paintDawn)}
+ window.addEventListener('scroll',scheduleDawn,{passive:true})
+ window.addEventListener('resize',scheduleDawn)
+ motionOff.addEventListener('change',scheduleDawn)
+ new ResizeObserver(scheduleDawn).observe(footer)
+ paintDawn()
 })()
