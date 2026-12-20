@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none" stroke="#ff753d" stroke-width="1.15" stroke-linejoin="round">
+ <defs>
+  <g id="wall">
+   <path fill="#161719" d="M0 0h150v12h-4v73h-142V12H0Z"/>
+   <path d="M0 12h150M4 23h142M4 75h142M11 12v63m128 0V12M50 12v63m50 0V12"/>
+   <rect x="55" y="6" width="40" height="10" rx="4" fill="#161719"/>
+   <path d="M16 28h29v42H16ZM55 28h40v42H55ZM105 28h29v42h-29Z"/>
+   <path d="M16 28l29 42m-29 0 29-42m60 0 29 42m-29 0 29-42M55 49h40M75 28v42" opacity=".6"/>
+  </g>
+  <g id="crate">
+   <path fill="#161719" d="M0 0l150-70 150 70-150 70Z"/>
+   <path d="M10 0l140-65 140 65-140 65ZM150-65V9L90 37m60-28 60 28M30-9l120 56 120-56" opacity=".65"/>
+   <use href="#wall" transform="matrix(1 .46667 0 1 0 0)"/>
+   <use href="#wall" transform="matrix(-1 .46667 0 1 300 0)"/>
+  </g>
+ </defs>
+ <g opacity=".48" stroke-dasharray="4 7">
+  <path d="M25 0v360M175 0v360M325 0v360M475 0v360M625 0v360M0 288L617 0M0 8l640 299M0 358L640 59M0 78l604 282"/>
+ </g>
+ <use href="#crate" x="325" y="29" opacity=".42"/>
+ <use href="#crate" x="335" y="213" opacity=".6"/>
+ <use href="#crate" x="25" y="217"/>
+ <use href="#crate" x="25" y="86"/>
+ <path d="M15 88h20M25 78v20M315 88h20M325 78v20M165 37h20M175 27v20" stroke="#ffb28e" stroke-width="1.6"/>
+</svg>
