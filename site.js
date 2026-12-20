@@ -108,22 +108,29 @@ onscroll=page;page()
 })()
 
 ;(()=>{
- const footer=document.querySelector('footer[data-look="sun"]')
- if(!footer)return
- const layer=footer.querySelector('.dots')
- const motionOff=matchMedia('(prefers-reduced-motion: reduce)')
- let frame=0
- function paintDawn(){
-  frame=0
-  const top=footer.getBoundingClientRect().top
-  const visible=(innerHeight-top)/Math.min(footer.offsetHeight,innerHeight*.72)
-  const t=motionOff.matches?1:Math.max(0,Math.min(1,visible))
-  layer.style.setProperty('--dawn',(t*t*(3-2*t)).toFixed(3))
- }
- function scheduleDawn(){if(!frame)frame=requestAnimationFrame(paintDawn)}
- window.addEventListener('scroll',scheduleDawn,{passive:true})
- window.addEventListener('resize',scheduleDawn)
- motionOff.addEventListener('change',scheduleDawn)
- new ResizeObserver(scheduleDawn).observe(footer)
- paintDawn()
+ const logo=document.querySelector('.imprint svg')
+ if(!logo || !window.IntersectionObserver)return
+ document.fonts.ready.then(()=>{
+  const word=logo.querySelector('text')
+  const count=word.getNumberOfChars()
+  if(!count)return
+  const cuts=[-10]
+  for(let i=1;i<count;i++){
+   cuts.push((word.getEndPositionOfChar(i-1).x+word.getStartPositionOfChar(i).x)/2)
+  }
+  cuts.push(logo.viewBox.baseVal.width+10)
+  const defs=document.createElementNS(logo.namespaceURI,'defs')
+  defs.innerHTML='<clipPath id="inkMask">'+cuts.slice(0,-1).map((x,i)=>
+   `<rect x="${x}" y="-5" width="${cuts[i+1]-x+.3}" height="180" style="--delay:${i*.105}s"/>`
+  ).join('')+'</clipPath>'
+  const outline=word.cloneNode(true)
+  outline.classList.add('letter-outline')
+  logo.prepend(defs,outline)
+  word.classList.add('letter-fill')
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.intersectionRatio>=.65)logo.classList.add('filled')
+   else if(!entry.isIntersecting)logo.classList.remove('filled')
+  },{threshold:[0,.65]})
+  observer.observe(logo)
+ })
 })()
